@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIRIBAKERY</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8ef;color:#392820;font-family:Arial,sans-serif}
+main{max-width:480px;margin:auto;padding:25px}
+header{text-align:center;padding:25px 0}
+h1{color:#ff682d;letter-spacing:3px}
+h2{font-size:21px}
+button{cursor:pointer;border:0;border-radius:14px;padding:16px;font-size:16px}
+.menu{display:block;width:100%;margin:12px 0;background:white;color:#392820;border:1px solid #ead9ca;font-weight:bold}
+.panel{background:white;border-radius:20px;padding:20px;margin:20px 0}
+select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+.flavor{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.flavor span:first-child{flex:1}
+.flavor button{padding:8px 14px;background:#fff0e3;color:#e85c25}
+.total{text-align:center;font-size:27px;font-weight:bold;color:#ff682d;margin:20px 0}
+small{color:#806e62}
+footer{text-align:center;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 100 90" width="125">
+<path d="M50 85 C35 72 2 45 2 24 C2 0 34 -3 50 18 C66 -3 98 0 98 24 C98 45 65 72 50 85Z" fill="#ff682d"/>
+<ellipse cx="34" cy="33" rx="3" ry="5"/>
+<ellipse cx="66" cy="33" rx="3" ry="5"/>
+<path d="M36 45 Q50 70 64 45Z" fill="#222"/>
+<ellipse cx="50" cy="53" rx="8" ry="4" fill="#ff9eb8"/>
+</svg>
+<h1>SIRIBAKERY</h1>
+<p>달콤한 순간, 시리베이커리</p>
+</header>
+
+<button class="menu" onclick="show('christmas')">🎄 크리스마스 케이크</button>
+<button class="menu" onclick="show('mycake')">🍰 SIRI MY CAKE</button>
+<button class="menu" onclick="show('gift')">🎁 답례품 · 단체주문</button>
+<button class="menu" onclick="show('dessert')">🍪 디저트 메뉴</button>
+<button class="menu" onclick="show('store')">📍 매장 안내</button>
+
+<section id="christmas" class="panel" hidden>
+<h2>크리스마스 딸기케이크</h2>
+<p>12월 23일 ~ 27일 픽업</p>
+<select id="size" onchange="christmasPrice()">
+<option value="40000">1호 · 15cm · 40,000원</option>
+<option value="45000">2호 · 18cm · 45,000원</option>
+</select>
+<div class="total" id="christmasTotal">40,000원</div>
+<small>디자인 테스트 중 · 예약 접수 준비 중</small>
+</section>
+
+<section id="mycake" class="panel" hidden>
+<h2>SIRI MY CAKE</h2>
+<p>좋아하는 맛으로 8조각을 채워주세요!</p>
+<svg id="cake" viewBox="0 0 300 300" style="width:100%;max-width:300px;display:block;margin:auto"></svg>
+<p style="text-align:center" id="count">0 / 8조각</p>
+<div id="flavors"></div>
+<div class="total" id="total">0원</div>
+<p style="text-align:center">2호 18cm · 케이크 상자 및 토퍼 무료</p>
+<small>디자인 테스트 중 · 예약 접수 준비 중</small>
+</section>
+
+<section id="gift" class="panel" hidden>
+<h2>답례품 · 단체주문</h2>
+<p>상품 안내 준비 중입니다.</p>
+</section>
+
+<section id="dessert" class="panel" hidden>
+<h2>시리 디저트</h2>
+<p>휘낭시에 · 스콘 · 마들렌 · 티그레 · 에그타르트 · 바스크치즈케이크</p>
+</section>
+
+<section id="store" class="panel" hidden>
+<h2>매장 안내</h2>
+<p>시리베이커리 옥계점</p>
+<p>시리베이커리 문성점</p>
+</section>
+
+<footer>SIRIBAKERY © 2026</footer>
+</main>
+<script>
+const names=['더블초코','딸기','바닐라','밤','고구마','오레오'];
+const prices=[6000,6000,5500,6000,6000,6000];
+const colors=['#593329','#fff0df','#d8a56d','#bd946c','#e2ba80','#978074'];
+let slices=[];
+function show(id){
+document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==id);
+document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+function christmasPrice(){
+document.getElementById('christmasTotal').textContent=Number(document.getElementById('size').value).toLocaleString()+'원';
+}
+function change(i,n){
+if(n===1 && slices.length<8)slices.push(i);
+if(n===-1 && slices.includes(i))slices.splice(slices.lastIndexOf(i),1);
+render();
+}
+function render(){
+document.getElementById('count').textContent=slices.length+' / 8조각';
+document.getElementById('total').textContent=slices.reduce((s,i)=>s+prices[i],0).toLocaleString()+'원';
+document.getElementById('flavors').innerHTML=names.map((name,i)=>`
+<div class="flavor">
+<span>${name}<br><small>${prices[i].toLocaleString()}원</small></span>
+<button onclick="change(${i},-1)">−</button>
+<b>${slices.filter(x=>x===i).length}</b>
+<button onclick="change(${i},1)">+</button>
+</div>`).join('');
+let svg='<circle cx="150" cy="150" r="143" fill="#fff" stroke="#e5d8ca"/>';
+for(let j=0;j<8;j++){
+let i=slices[j];
+let a=(j45-90)Math.PI/180;
+let b=a+Math.PI/4;
+let m=(a+b)/2;
+let x=150+130Math.cos(a),y=150+130Math.sin(a);
+let x2=150+130Math.cos(b),y2=150+130Math.sin(b);
+svg+=`<path d="M150 150 L${x} ${y} A130 130 0 0 1 ${x2} ${y2} Z" fill="${i===undefined?'#f3ece4':colors[i]}" stroke="white" stroke-width="3"/>`;
+if(i===1){
+svg+=`<text x="${150+100Math.cos(m)}" y="${158+100Math.sin(m)}" text-anchor="middle" font-size="30">🍓</text>`;
+}
+if(i!==undefined){
+svg+=`<text x="${150+54Math.cos(m)}" y="${154+54Math.sin(m)}" text-anchor="middle" font-size="10" font-weight="bold" fill="${i===0?'white':'#392820'}">${names[i]}</text>`;
+}
+}
+document.getElementById('cake').innerHTML=svg;
+}
+render();
+</script>
+</body>
+</html>
